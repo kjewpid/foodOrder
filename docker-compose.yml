@@ -37,6 +37,24 @@ services:
       - activemq
       - eureka-server
 
+  order-db:
+    image: mysql:8.4
+    container_name: foodorder-order-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: foodorder_orders
+    volumes:
+      - order-db-data:/var/lib/mysql
+  order-service:
+    build:
+      context: ./order-service
+    container_name: foodorder-order-service
+    restart: on-failure
+    environment:
+      ORDER_SERVICE_PASSWORD: ${ORDER_SERVICE_PASSWORD:-orderpassword}
+    depends_on:
+      - order-db
+      - eureka-server
   eureka-server:
     build:
       context: ./discovery-server
@@ -69,4 +87,5 @@ services:
 volumes:
   user-db-data:
   restaurant-db-data:
+  order-db-data:
   activemq-data:
