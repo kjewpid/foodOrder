@@ -8,7 +8,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import se.yrgo.frontend.client.OrderClient;
 import se.yrgo.frontend.client.UserClient;
+import se.yrgo.frontend.exception.OrderServiceUnavailableException;
 import se.yrgo.frontend.security.RemoteAuthenticationProvider;
 
 import java.util.Map;
@@ -18,9 +20,12 @@ import java.util.Map;
 public class AdminController {
 
     private final UserClient userClient;
+    private final OrderClient orderClient;
 
-    public AdminController(UserClient userClient) {
+    public AdminController(UserClient userClient,
+                           OrderClient orderClient) {
         this.userClient = userClient;
+        this.orderClient = orderClient;
     }
 
     @GetMapping("/users")
@@ -44,6 +49,14 @@ public class AdminController {
         model.addAttribute("addresses", userClient.getAddresses(id));
         model.addAttribute("adminId", getAdminId(authentication));
 
+        try {
+            model.addAttribute("orders",
+                    orderClient.getOrdersByUserId(id));
+
+        } catch (OrderServiceUnavailableException exception) {
+            model.addAttribute("ordersUnavailable", true);
+        }
+        
         return "admin-user";
     }
 

@@ -8,7 +8,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import se.yrgo.frontend.client.OrderClient;
 import se.yrgo.frontend.client.UserClient;
+import se.yrgo.frontend.exception.OrderServiceUnavailableException;
 import se.yrgo.frontend.security.RemoteAuthenticationProvider;
 
 import java.util.List;
@@ -16,11 +18,13 @@ import java.util.Map;
 
 @Controller
 public class ProfileController {
-
     private final UserClient userClient;
+    private final OrderClient orderClient;
 
-    public ProfileController(UserClient userClient) {
+    public ProfileController(UserClient userClient,
+                             OrderClient orderClient) {
         this.userClient = userClient;
+        this.orderClient = orderClient;
     }
 
     @GetMapping("/profile")
@@ -39,8 +43,15 @@ public class ProfileController {
         if (!isAdmin) {
             model.addAttribute("addresses",
                     userClient.getAddresses(userId));
-        }
+            try {
+                model.addAttribute("orders",
+                        orderClient.getOrdersByUserId(userId));
 
+            } catch (OrderServiceUnavailableException exception) {
+                model.addAttribute("ordersUnavailable", true);
+            }
+        }
+        
         return "profile";
     }
 

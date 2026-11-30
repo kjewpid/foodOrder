@@ -1,0 +1,47 @@
+.orders {
+    background-color: white;
+    border-radius: 1rem;
+    padding: 2rem;
+}
+
+.order-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.order-card {
+    flex: 1 1 25rem;
+    max-width: 35rem;
+    padding: 2rem;
+    background-color: #fff5f0;
+    border: 0.1rem solid #e76f51;
+    border-radius: 1rem;
+}
+
+.order-card h3 {
+    color: #e76f51;
+    margin-top: 0;
+}
+
+.order-status {
+    font-weight: bold;
+    color: #e76f51;
+}
+
+.order-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 0.1rem solid #ddd;
+}
+
+.order-total {
+    font-weight: bold;
+    margin-top: 2rem;
+}
+
+.orders-error {
+    color: #c0392b;
+}
