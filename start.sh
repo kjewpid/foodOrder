@@ -6,7 +6,7 @@ docker compose down --remove-orphans
 
 echo "Bygger om alla Java-tjänster..."
 
-for service in discovery-server frontend user-service; do
+for service in discovery-server frontend user-service restaurant-service; do
     echo "Bygger $service..."
 
     (
@@ -38,8 +38,13 @@ for ((i=1; i<=60; i++)); do
             bash -c 'curl -fsS http://localhost:8010/eureka/apps' \
             2>/dev/null | grep -q '<name>USER-SERVICE</name>'; then
 
-            ready=true
-            break
+            if docker compose exec -T eureka-server \
+                bash -c 'curl -fsS http://localhost:8010/eureka/apps' \
+                2>/dev/null | grep -q '<name>RESTAURANT-SERVICE</name>'; then
+
+                ready=true
+                break
+            fi
         fi
     fi
 

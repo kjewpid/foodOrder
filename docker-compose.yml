@@ -16,6 +16,27 @@ services:
     depends_on:
       - user-db
 
+  restaurant-db:
+    image: mysql:8.4
+    container_name: foodorder-restaurant-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: foodorder_restaurants
+    volumes:
+      - restaurant-db-data:/var/lib/mysql
+
+  restaurant-service:
+    build:
+      context: ./restaurant-service
+    container_name: foodorder-restaurant-service
+    restart: on-failure
+    environment:
+      RESTAURANT_SERVICE_PASSWORD: ${RESTAURANT_SERVICE_PASSWORD:-restaurantpassword}
+    depends_on:
+      - restaurant-db
+      - activemq
+      - eureka-server
+
   eureka-server:
     build:
       context: ./discovery-server
@@ -27,6 +48,9 @@ services:
     build:
       context: ./frontend
     container_name: foodorder-frontend
+    environment:
+      ORDER_SERVICE_PASSWORD: ${ORDER_SERVICE_PASSWORD:-orderpassword}
+      RESTAURANT_SERVICE_PASSWORD: ${RESTAURANT_SERVICE_PASSWORD:-restaurantpassword}
     ports:
       - "80:8080"
 
@@ -44,4 +68,5 @@ services:
 
 volumes:
   user-db-data:
+  restaurant-db-data:
   activemq-data:
