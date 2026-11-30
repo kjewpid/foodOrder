@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title>Restauranger - FoodOrder</title>
+</head>
+<body>
+
+<h1>Hantera restauranger</h1>
+
+<p th:if="${param.error}" class="orders-error">
+    Restaurangen kunde inte sparas. Kontrollera att namnet är ifyllt och inte redan används.
+</p>
+
+<table>
+    <thead>
+    <tr>
+        <th>Namn</th>
+        <th>Kök</th>
+        <th>Stad</th>
+        <th>Produkter</th>
+        <th>Hantera</th>
+        <th>Radera</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="restaurant : ${restaurants}">
+
+        <td th:text="${restaurant.name}"></td>
+
+        <td th:text="${restaurant.cuisine}"></td>
+
+        <td th:text="${restaurant.city}"></td>
+
+        <td th:text="${#lists.size(restaurant.products)}"></td>
+
+        <td>
+            <a th:href="@{/admin/restaurants/{id}(id=${restaurant.id})}">
+                Redigera
+            </a>
+        </td>
+
+        <td>
+            <form th:action="@{/admin/restaurants/{id}/delete(id=${restaurant.id})}"
+                  method="post"
+                  onsubmit="return confirm('Är du säker på att du vill radera restaurangen och hela dess meny?');">
+
+                <button type="submit"
+                        class="delete-cross"
+                        title="Radera restaurang"
+                        aria-label="Radera restaurang">
+                    &times;
+                </button>
+
+            </form>
+        </td>
+
+    </tr>
+    </tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(restaurants)}">
+    Det finns inga restauranger.
+</p>
+
+<details>
+    <summary>Lägg till restaurang</summary>
+
+    <form th:action="@{/admin/restaurants}" method="post">
+
+        <label>Namn</label>
+        <input type="text" name="name" required>
+
+        <label>Beskrivning</label>
+        <input type="text" name="description">
+
+        <label>Kök</label>
+        <input type="text" name="cuisine" placeholder="t.ex. Italienskt">
+
+        <label>Gatuadress</label>
+        <input type="text" name="streetName">
+
+        <label>Stad</label>
+        <input type="text" name="city">
+
+        <label>Telefon</label>
+        <input type="text" name="phoneNumber">
+
+        <label>Öppettider</label>
+        <input type="text" name="openingHours" placeholder="t.ex. 11:00-22:00">
+
+        <button type="submit">Skapa restaurang</button>
+
+    </form>
+</details>
+
+<p>
+    <a th:href="@{/profile}">Tillbaka till min profil</a>
+</p>
+
+</body>
+</html>

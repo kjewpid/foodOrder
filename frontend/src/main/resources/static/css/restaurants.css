@@ -1,0 +1,91 @@
+/* Restauranglista */
+
+.restaurant-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+.restaurant-card {
+    flex: 1 1 25rem;
+    max-width: 35rem;
+    padding: 2rem;
+    background-color: white;
+    border: 0.1rem solid #efd5ce;
+    border-radius: 1rem;
+    color: #333;
+    font-weight: normal;
+}
+
+.restaurant-card:hover {
+    border-color: #e76f51;
+    text-decoration: none;
+}
+
+.restaurant-card h3 {
+    margin-top: 0;
+}
+
+.restaurant-cuisine {
+    font-weight: bold;
+    color: #e76f51;
+}
+
+.restaurant-meta {
+    color: #777;
+    font-size: 1.4rem;
+}
+
+/* Meny */
+
+.menu-category h3 {
+    border-bottom: 0.2rem solid #ffdcd2;
+    padding-bottom: 0.5rem;
+}
+
+.menu-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    padding: 1rem 0;
+    border-bottom: 0.1rem solid #f3e4df;
+}
+
+.menu-description {
+    color: #777;
+    font-size: 1.4rem;
+}
+
+.menu-price {
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* Admin */
+
+.admin-product details {
+    margin-top: 0.5rem;
+}
+
+.product-unavailable {
+    color: #c62828;
+    font-size: 1.4rem;
+}
+
+select {
+    padding: 1rem;
+    font-size: 1.6rem;
+    border: 1px solid #ddd;
+    border-radius: 0.5rem;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.checkbox-label input {
+    width: auto;
+}

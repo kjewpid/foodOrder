@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/restaurants.css}">
+    <title>Restauranger - FoodOrder</title>
+</head>
+<body>
+
+<h1>Restauranger</h1>
+
+<p th:if="${#lists.isEmpty(restaurants)}">
+    Det finns inga restauranger ännu.
+</p>
+
+<div class="restaurant-list">
+
+    <a th:each="restaurant : ${restaurants}"
+       th:href="@{/restaurants/{id}(id=${restaurant.id})}"
+       class="restaurant-card">
+
+        <h3 th:text="${restaurant.name}"></h3>
+
+        <p class="restaurant-cuisine"
+           th:text="${restaurant.cuisine}"></p>
+
+        <p th:text="${restaurant.description}"></p>
+
+        <p class="restaurant-meta">
+            <span th:text="${restaurant.city}"></span>
+            &middot;
+            <span th:text="${restaurant.openingHours}"></span>
+        </p>
+
+    </a>
+
+</div>
+
+<p>
+    <a th:href="@{/home}">Tillbaka till startsidan</a>
+</p>
+
+</body>
+</html>

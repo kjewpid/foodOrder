@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/restaurants.css}">
+    <title th:text="${restaurant.name} + ' - FoodOrder'">Restaurang - FoodOrder</title>
+</head>
+<body>
+
+<h1 th:text="${restaurant.name}"></h1>
+
+<section>
+
+    <p class="restaurant-cuisine" th:text="${restaurant.cuisine}"></p>
+
+    <p th:text="${restaurant.description}"></p>
+
+    <p>
+        Adress:
+        <span th:text="${restaurant.streetName + ', ' + restaurant.city}"></span>
+    </p>
+
+    <p>
+        Telefon:
+        <span th:text="${restaurant.phoneNumber}"></span>
+    </p>
+
+    <p>
+        Öppettider:
+        <span th:text="${restaurant.openingHours}"></span>
+    </p>
+
+</section>
+
+<section>
+
+    <h2>Meny</h2>
+
+    <p th:if="${#maps.isEmpty(menu)}">
+        Restaurangen har inga produkter ännu.
+    </p>
+
+    <div th:each="entry : ${menu}" class="menu-category">
+
+        <h3 th:text="${entry.key}"></h3>
+
+        <div th:each="product : ${entry.value}" class="menu-item">
+
+            <div>
+                <strong th:text="${product.name}"></strong>
+                <div class="menu-description"
+                     th:text="${product.description}"></div>
+            </div>
+
+            <span class="menu-price"
+                  th:text="${#numbers.formatDecimal(product.price, 1, 2, 'COMMA')} + ' kr'"></span>
+
+        </div>
+
+    </div>
+
+</section>
+
+<p>
+    <a th:href="@{/restaurants}">Tillbaka till restauranger</a>
+</p>
+
+</body>
+</html>

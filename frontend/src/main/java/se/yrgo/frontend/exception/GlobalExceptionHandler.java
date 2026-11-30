@@ -20,4 +20,15 @@ public class GlobalExceptionHandler {
 
         return "service-unavailable";
     }
+
+    @ExceptionHandler(RestaurantServiceUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public String handleRestaurantServiceUnavailable(
+            RestaurantServiceUnavailableException exception,
+            Model model) {
+
+        model.addAttribute("message", exception.getMessage());
+
+        return "service-unavailable";
+    }
 }

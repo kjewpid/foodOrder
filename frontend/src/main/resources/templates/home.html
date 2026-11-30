@@ -11,6 +11,10 @@
 
 <h1>Välkommen till FoodOrder!</h1>
 
+<p>
+    <a th:href="@{/restaurants}">Se alla restauranger</a>
+</p>
+
 <div th:if="${loggedIn}">
     <h2>Du är inloggad!</h2>
     <a th:href="@{/profile}">Min profil</a>

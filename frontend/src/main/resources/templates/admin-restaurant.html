@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/restaurants.css}">
+    <title th:text="${restaurant.name} + ' - FoodOrder'">Restaurang - FoodOrder</title>
+</head>
+<body>
+
+<h1 th:text="${restaurant.name}"></h1>
+
+<p th:if="${param.error}" class="orders-error">
+    Ändringen kunde inte sparas. Kontrollera att alla obligatoriska fält är korrekt ifyllda.
+</p>
+
+<h2>Restauranguppgifter</h2>
+
+<p>Restaurang-ID: <span th:text="${restaurant.id}"></span></p>
+<p>Kök: <span th:text="${restaurant.cuisine}"></span></p>
+<p>Beskrivning: <span th:text="${restaurant.description}"></span></p>
+<p>Adress: <span th:text="${restaurant.streetName + ', ' + restaurant.city}"></span></p>
+<p>Telefon: <span th:text="${restaurant.phoneNumber}"></span></p>
+<p>Öppettider: <span th:text="${restaurant.openingHours}"></span></p>
+
+<details>
+    <summary>Redigera restaurang</summary>
+
+    <form th:action="@{/admin/restaurants/{id}/edit(id=${restaurant.id})}"
+          method="post">
+
+        <label>Namn</label>
+        <input type="text" name="name" th:value="${restaurant.name}" required>
+
+        <label>Beskrivning</label>
+        <input type="text" name="description" th:value="${restaurant.description}">
+
+        <label>Kök</label>
+        <input type="text" name="cuisine" th:value="${restaurant.cuisine}">
+
+        <label>Gatuadress</label>
+        <input type="text" name="streetName" th:value="${restaurant.streetName}">
+
+        <label>Stad</label>
+        <input type="text" name="city" th:value="${restaurant.city}">
+
+        <label>Telefon</label>
+        <input type="text" name="phoneNumber" th:value="${restaurant.phoneNumber}">
+
+        <label>Öppettider</label>
+        <input type="text" name="openingHours" th:value="${restaurant.openingHours}">
+
+        <button type="submit">Spara ändringar</button>
+
+    </form>
+</details>
+
+<section>
+
+    <h2>Meny</h2>
+
+    <p th:if="${#maps.isEmpty(menu)}">
+        Restaurangen har inga produkter ännu.
+    </p>
+
+    <div th:each="entry : ${menu}" class="menu-category">
+
+        <h3 th:text="${entry.key}"></h3>
+
+        <div th:each="product : ${entry.value}" class="admin-product">
+
+            <div class="menu-item">
+                <div>
+                    <strong th:text="${product.name}"></strong>
+                    <span th:unless="${product.available}"
+                          class="product-unavailable">(ej tillgänglig)</span>
+                    <div class="menu-description"
+                         th:text="${product.description}"></div>
+                </div>
+
+                <span class="menu-price"
+                      th:text="${#numbers.formatDecimal(product.price, 1, 2, 'COMMA')} + ' kr'"></span>
+            </div>
+
+            <details>
+                <summary>Redigera produkt</summary>
+
+                <form th:action="@{/admin/restaurants/{rid}/products/{pid}/edit(rid=${restaurant.id}, pid=${product.id})}"
+                      method="post">
+
+                    <label>Namn</label>
+                    <input type="text" name="name" th:value="${product.name}" required>
+
+                    <label>Beskrivning</label>
+                    <input type="text" name="description" th:value="${product.description}">
+
+                    <label>Pris (kr)</label>
+                    <input type="number" name="price" min="0" step="0.01"
+                           th:value="${product.price}" required>
+
+                    <label>Kategori</label>
+                    <select name="category" required>
+                        <option th:each="category : ${categories}"
+                                th:value="${category.key}"
+                                th:text="${category.value}"
+                                th:selected="${category.key == product.category}"></option>
+                    </select>
+
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="available" value="true"
+                               th:checked="${product.available}">
+                        Tillgänglig
+                    </label>
+
+                    <button type="submit">Spara produkt</button>
+
+                </form>
+
+                <form th:action="@{/admin/restaurants/{rid}/products/{pid}/delete(rid=${restaurant.id}, pid=${product.id})}"
+                      method="post"
+                      onsubmit="return confirm('Är du säker på att du vill radera produkten?');">
+
+                    <button type="submit" class="delete-button">
+                        Radera produkt
+                    </button>
+
+                </form>
+            </details>
+
+        </div>
+
+    </div>
+
+</section>
+
+<details>
+    <summary>Lägg till produkt</summary>
+
+    <form th:action="@{/admin/restaurants/{id}/products(id=${restaurant.id})}"
+          method="post">
+
+        <label>Namn</label>
+        <input type="text" name="name" required>
+
+        <label>Beskrivning</label>
+        <input type="text" name="description">
+
+        <label>Pris (kr)</label>
+        <input type="number" name="price" min="0" step="0.01" required>
+
+        <label>Kategori</label>
+        <select name="category" required>
+            <option th:each="category : ${categories}"
+                    th:value="${category.key}"
+                    th:text="${category.value}"></option>
+        </select>
+
+        <label class="checkbox-label">
+            <input type="checkbox" name="available" value="true" checked>
+            Tillgänglig
+        </label>
+
+        <button type="submit">Lägg till produkt</button>
+
+    </form>
+</details>
+
+<form th:action="@{/admin/restaurants/{id}/delete(id=${restaurant.id})}"
+      method="post"
+      onsubmit="return confirm('Är du säker på att du vill radera restaurangen och hela dess meny?');">
+
+    <button type="submit" class="delete-button">
+        Radera restaurang
+    </button>
+
+</form>
+
+<p>
+    <a th:href="@{/admin/restaurants}">Tillbaka till restauranglistan</a>
+</p>
+
+</body>
+</html>
