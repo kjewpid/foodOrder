@@ -1,0 +1,71 @@
+/* Adresslista */
+
+.address-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+/* Adresskort */
+
+.address-card {
+    flex: 1 1 25rem;
+    max-width: 35rem;
+    background-color: white;
+    padding: 2rem;
+    border: 1px solid #efd5ce;
+    border-top: 0.4rem solid #e76f51;
+    border-radius: 1.2rem;
+    box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.address-card:hover {
+    transform: translateY(-0.3rem);
+    box-shadow: 0 0.6rem 1.5rem rgba(0, 0, 0, 0.1);
+}
+
+/* Adressrubrik */
+
+.address-card h3 {
+    margin-top: 0;
+    color: #b83e35;
+    background-color: #ffe1d5;
+    padding: 1rem 1.5rem;
+    border-radius: 0.8rem;
+}
+
+/* Adressinformation */
+
+.address-info {
+    background-color: #fff5f0;
+    padding: 1.5rem;
+    border-radius: 0.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.address-info p {
+    margin: 0.5rem 0;
+}
+
+/* Redigera adress */
+
+.address-card details {
+    background-color: #fffaf7;
+    border: 1px solid #efd5ce;
+}
+
+/* Lägg till adress */
+
+.add-address {
+    background-color: #fffaf7;
+    border: 2px dashed #e76f51;
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.add-address summary {
+    color: #b83e35;
+    font-size: 1.8rem;
+}

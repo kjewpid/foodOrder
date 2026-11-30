@@ -126,27 +126,6 @@ summary {
     color: #b83e35;
 }
 
-/* Adresser */
-
-.address-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-}
-
-.address-card {
-    flex: 1 1 25rem;
-    max-width: 35rem;
-    background-color: #fff5f0;
-    padding: 2rem;
-    border: 1px solid #efd5ce;
-    border-radius: 0.8rem;
-}
-
-.address-card h3 {
-    margin-top: 0;
-}
-
 /* Användarlista */
 
 table {

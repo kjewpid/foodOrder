@@ -3,230 +3,146 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/addresses.css}">
     <link rel="stylesheet" th:href="@{/css/orders.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
     <title>Min profil - FoodOrder</title>
 </head>
 <body>
 
 <h1>Min profil</h1>
+<p th:if="${isAdmin}" class="admin-role">Administratör</p>
 
-<p th:if="${isAdmin}">Administratör</p>
+<!-- Personuppgifter -->
+<section class="profile-section">
+    <h2>Personuppgifter</h2>
 
-<h2>Personuppgifter</h2>
+    <div class="profile-info">
+        <div class="profile-field">
+            <span>Förnamn</span>
+            <p th:text="${user.firstName}"></p>
+        </div>
 
-<p>
-    Förnamn:
-    <span th:text="${user.firstName}"></span>
-</p>
+        <div class="profile-field">
+            <span>Efternamn</span>
+            <p th:text="${user.lastName}"></p>
+        </div>
 
-<p>
-    Efternamn:
-    <span th:text="${user.lastName}"></span>
-</p>
+        <div class="profile-field profile-email">
+            <span>E-post</span>
+            <p th:text="${user.email}"></p>
+        </div>
+    </div>
 
-<p>
-    E-post:
-    <span th:text="${user.email}"></span>
-</p>
+    <details class="profile-edit">
+        <summary>Redigera personuppgifter</summary>
+        <form th:action="@{/profile/edit}" method="post">
+            <label>Förnamn</label>
+            <input type="text" name="firstName" th:value="${user.firstName}" required>
 
-<details>
-    <summary>Redigera personuppgifter</summary>
+            <label>Efternamn</label>
+            <input type="text" name="lastName" th:value="${user.lastName}" required>
 
-    <form th:action="@{/profile/edit}" method="post">
+            <label>E-post</label>
+            <input type="email" name="email" th:value="${user.email}" required>
 
-        <label>Förnamn</label>
-        <input type="text"
-               name="firstName"
-               th:value="${user.firstName}"
-               required>
-
-        <label>Efternamn</label>
-        <input type="text"
-               name="lastName"
-               th:value="${user.lastName}"
-               required>
-
-        <label>E-post</label>
-        <input type="email"
-               name="email"
-               th:value="${user.email}"
-               required>
-
-        <button type="submit">Spara ändringar</button>
-    </form>
-</details>
-
-<!-- ADMIN -->
-
-<section th:if="${isAdmin}">
-
-    <h2>Administration</h2>
-
-    <p>
-        <a th:href="@{/admin/users}">Hantera användare</a>
-    </p>
-
-    <p>
-        <a th:href="@{/admin/restaurants}">Hantera restauranger</a>
-    </p>
-
+            <button type="submit">Spara ändringar</button>
+        </form>
+    </details>
 </section>
 
-<!-- USER -->
+<!-- Administration -->
+<section th:if="${isAdmin}">
+    <h2>Administration</h2>
+    <p><a th:href="@{/admin/users}">Hantera användare</a></p>
+</section>
 
+<!-- Adresser -->
 <section th:unless="${isAdmin}">
+    <h2>Mina adresser</h2>
 
-    <h2>Mina addresser</h2>
+    <div class="address-list">
+        <div th:each="address : ${addresses}" class="address-card">
+            <h3 th:text="${address.label}"></h3>
 
-    <div th:each="address : ${addresses}">
+            <div class="address-info">
+                <p th:text="${address.streetName}"></p>
+                <p th:text="${address.zipCode + ' ' + address.city}"></p>
+                <p th:text="${address.country}"></p>
+            </div>
 
-        <h3 th:text="${address.label}">Hem</h3>
+            <details>
+                <summary>Redigera adress</summary>
+                <form th:action="@{/profile/addresses/{id}/edit(id=${address.id})}" method="post">
+                    <input name="label" th:value="${address.label}" required>
+                    <input name="streetName" th:value="${address.streetName}" required>
+                    <input name="zipCode" th:value="${address.zipCode}" required>
+                    <input name="city" th:value="${address.city}" required>
+                    <input name="country" th:value="${address.country}" required>
+                    <button type="submit">Spara ändringar</button>
+                </form>
+            </details>
 
-        <div th:text="${address.streetName}"></div>
-        <div th:text="${address.zipCode}"></div>
-        <div th:text="${address.city}"></div>
-        <div th:text="${address.country}"></div>
-
-        <details>
-            <summary>Redigera address</summary>
-
-            <form th:action="@{/profile/addresses/{id}/edit(id=${address.id})}"
-                  method="post">
-
-                <input name="label"
-                       th:value="${address.label}"
-                       required>
-
-                <input name="streetName"
-                       th:value="${address.streetName}"
-                       required>
-
-                <input name="zipCode"
-                       th:value="${address.zipCode}"
-                       required>
-
-                <input name="city"
-                       th:value="${address.city}"
-                       required>
-
-                <input name="country"
-                       th:value="${address.country}"
-                       required>
-
-                <button type="submit">Spara ändringar</button>
-
+            <form th:action="@{/profile/addresses/{id}/delete(id=${address.id})}" method="post">
+                <button type="submit" class="delete-button">Radera adress</button>
             </form>
-        </details>
-        <form th:action="@{/profile/addresses/{id}/delete(id=${address.id})}"
-              method="post">
-
-            <button type="submit" class="delete-button">
-                Radera adress
-            </button>
-
-        </form>
+        </div>
     </div>
 
     <p th:if="${#lists.isEmpty(addresses)}">
-        Du har inga sparade addresser.
+        Du har inga sparade adresser.
     </p>
 
-    <details>
-        <summary>Lägg till address</summary>
-
+    <details class="add-address">
+        <summary>+ Lägg till adress</summary>
         <h3>Ny adress</h3>
-
         <form th:action="@{/profile/addresses}" method="post">
-
-            <input type="text"
-                   name="label"
-                   placeholder="Hem eller Jobb"
-                   required>
-
-            <input type="text"
-                   name="streetName"
-                   placeholder="Gatuadress"
-                   required>
-
-            <input type="text"
-                   name="zipCode"
-                   placeholder="Postnummer"
-                   required>
-
-            <input type="text"
-                   name="city"
-                   placeholder="Stad"
-                   required>
-
-            <input type="text"
-                   name="country"
-                   placeholder="Land"
-                   required>
-
+            <input type="text" name="label" placeholder="Hem eller Jobb" required>
+            <input type="text" name="streetName" placeholder="Gatuadress" required>
+            <input type="text" name="zipCode" placeholder="Postnummer" required>
+            <input type="text" name="city" placeholder="Stad" required>
+            <input type="text" name="country" placeholder="Land" required>
             <button type="submit">Spara adress</button>
         </form>
     </details>
 </section>
 
+<!-- Beställningar -->
 <section th:unless="${isAdmin}" class="orders">
-
-    <h2>Beställningar</h2>
+    <h2>Mina beställningar</h2>
 
     <p th:if="${ordersUnavailable}" class="orders-error">
         Beställningstjänsten är tillfälligt otillgänglig.
     </p>
 
     <div th:if="${orders != null}">
-
         <p th:if="${#lists.isEmpty(orders)}">
-            Du har inga beställningar
+            Du har inga beställningar ännu.
         </p>
 
         <div class="order-list">
-
             <div th:each="order : ${orders}" class="order-card">
-
                 <h3 th:text="'Beställning #' + ${order.id}"></h3>
 
-                <p>
-                    Status:
-                    <span class="order-status"
-                          th:text="${order.status}">
-                    </span>
-                </p>
-
-                <p>
-                    Datum:
-                    <span th:text="${order.orderDate}"></span>
-                </p>
+                <p>Status: <span class="order-status" th:text="${order.status}"></span></p>
+                <p>Datum: <span th:text="${order.orderDate}"></span></p>
 
                 <h4>Produkter</h4>
-
-                <div th:each="item : ${order.orderItems}"
-                     class="order-item">
-
+                <div th:each="item : ${order.orderItems}" class="order-item">
                     <span th:text="'Produkt #' + ${item.productId}"></span>
-
                     <span th:text="'Antal: ' + ${item.quantity}"></span>
-
                 </div>
 
                 <p class="order-total">
-                    Totalt:
-                    <span th:text="${order.totalPrice}"></span> kr
+                    Totalt: <span th:text="${order.totalPrice}"></span> kr
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
-<p>
-    <a th:href="@{/home}">Tillbaka till startsidan</a>
-</p>
+<!-- Navigation -->
+<p><a th:href="@{/home}">Tillbaka till startsidan</a></p>
 
 <form th:action="@{/logout}" method="post">
     <button type="submit">Logga ut</button>

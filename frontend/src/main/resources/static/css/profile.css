@@ -1,0 +1,68 @@
+/* Personuppgifter */
+
+.profile-section {
+    border-top: 0.4rem solid #e76f51;
+    box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.06);
+}
+
+.profile-section h2 {
+    margin-top: 0;
+}
+
+/* Informationslista */
+
+.profile-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+/* Informationskort */
+
+.profile-field {
+    background-color: #fff5f0;
+    border: 1px solid #efd5ce;
+    border-radius: 0.8rem;
+    padding: 1.5rem;
+}
+
+.profile-field label {
+    display: block;
+    color: #b83e35;
+    font-size: 1.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.profile-field p {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.profile-email {
+    grid-column: 1 / -1;
+}
+
+/* Redigera profil */
+
+.profile-edit {
+    background-color: #ffe1d5;
+    border: 1px solid #efd5ce;
+    border-radius: 0.8rem;
+    padding: 1.5rem;
+}
+
+.profile-edit[open] {
+    background-color: #fffaf7;
+}
+
+/* Administratör */
+
+.admin-role {
+    display: inline-block;
+    background-color: #ffe1d5;
+    color: #b83e35;
+    font-weight: bold;
+    padding: 0.8rem 1.5rem;
+    border-radius: 0.8rem;
+}

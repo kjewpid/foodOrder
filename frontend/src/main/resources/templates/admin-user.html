@@ -3,161 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/addresses.css}">
     <link rel="stylesheet" th:href="@{/css/orders.css}">
-
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
     <title>Användarprofil - FoodOrder</title>
 </head>
 <body>
 
 <h1 th:text="${user.firstName + ' ' + user.lastName}"></h1>
 
-<h2>Personuppgifter</h2>
+<!-- Personuppgifter -->
+<section class="profile-section">
+    <h2>Personuppgifter</h2>
 
-<p>
-    Användar-ID:
-    <span th:text="${user.id}"></span>
-</p>
+    <div class="profile-info">
+        <div class="profile-field">
+            <span>Användar-ID</span>
+            <p th:text="${user.id}"></p>
+        </div>
 
-<p>
-    Förnamn:
-    <span th:text="${user.firstName}"></span>
-</p>
+        <div class="profile-field">
+            <span>Roll</span>
+            <p th:text="${user.role}"></p>
+        </div>
 
-<p>
-    Efternamn:
-    <span th:text="${user.lastName}"></span>
-</p>
+        <div class="profile-field">
+            <span>Förnamn</span>
+            <p th:text="${user.firstName}"></p>
+        </div>
 
-<p>
-    E-post:
-    <span th:text="${user.email}"></span>
-</p>
+        <div class="profile-field">
+            <span>Efternamn</span>
+            <p th:text="${user.lastName}"></p>
+        </div>
 
-<p>
-    Roll:
-    <span th:text="${user.role}"></span>
-</p>
+        <div class="profile-field profile-email">
+            <span>E-post</span>
+            <p th:text="${user.email}"></p>
+        </div>
+    </div>
 
-<details>
-    <summary>Redigera användare</summary>
+    <details class="profile-edit">
+        <summary>Redigera användare</summary>
+        <form th:action="@{/admin/users/{id}/edit(id=${user.id})}" method="post">
+            <label>Förnamn</label>
+            <input type="text" name="firstName" th:value="${user.firstName}" required>
 
-    <form th:action="@{/admin/users/{id}/edit(id=${user.id})}"
-          method="post">
+            <label>Efternamn</label>
+            <input type="text" name="lastName" th:value="${user.lastName}" required>
 
-        <label>Förnamn</label>
-        <input type="text"
-               name="firstName"
-               th:value="${user.firstName}"
-               required>
+            <label>E-post</label>
+            <input type="email" name="email" th:value="${user.email}" required>
 
-        <label>Efternamn</label>
-        <input type="text"
-               name="lastName"
-               th:value="${user.lastName}"
-               required>
+            <button type="submit">Spara ändringar</button>
+        </form>
+    </details>
+</section>
 
-        <label>E-post</label>
-        <input type="email"
-               name="email"
-               th:value="${user.email}"
-               required>
-
-        <button type="submit">Spara ändringar</button>
-
-    </form>
-</details>
-
+<!-- Adresser -->
 <section th:if="${user.role == 'USER'}">
-
     <h2>Sparade adresser</h2>
 
-    <div th:each="address : ${addresses}">
+    <div class="address-list">
+        <div th:each="address : ${addresses}" class="address-card">
+            <h3 th:text="${address.label}"></h3>
 
-        <h3 th:text="${address.label}"></h3>
-
-        <div th:text="${address.streetName}"></div>
-        <div th:text="${address.zipCode}"></div>
-        <div th:text="${address.city}"></div>
-        <div th:text="${address.country}"></div>
-
+            <div class="address-info">
+                <p th:text="${address.streetName}"></p>
+                <p th:text="${address.zipCode + ' ' + address.city}"></p>
+                <p th:text="${address.country}"></p>
+            </div>
+        </div>
     </div>
 
     <p th:if="${#lists.isEmpty(addresses)}">
         Användaren har inga sparade adresser.
     </p>
-
 </section>
 
-<section class="orders">
-
-    <h2>Mina beställningar</h2>
+<!-- Beställningar -->
+<section th:if="${user.role == 'USER'}" class="orders">
+    <h2>Användarens beställningar</h2>
 
     <p th:if="${ordersUnavailable}" class="orders-error">
         Beställningstjänsten är tillfälligt otillgänglig.
     </p>
 
     <div th:if="${orders != null}">
-
         <p th:if="${#lists.isEmpty(orders)}">
-            Du har inga beställningar ännu.
+            Användaren har inga beställningar ännu.
         </p>
 
         <div class="order-list">
-
             <div th:each="order : ${orders}" class="order-card">
-
                 <h3 th:text="'Beställning #' + ${order.id}"></h3>
 
-                <p>
-                    Status:
-                    <span class="order-status"
-                          th:text="${order.status}">
-                    </span>
-                </p>
-
-                <p>
-                    Datum:
-                    <span th:text="${order.orderDate}"></span>
-                </p>
+                <p>Status: <span class="order-status" th:text="${order.status}"></span></p>
+                <p>Datum: <span th:text="${order.orderDate}"></span></p>
 
                 <h4>Produkter</h4>
-
-                <div th:each="item : ${order.orderItems}"
-                     class="order-item">
-
+                <div th:each="item : ${order.orderItems}" class="order-item">
                     <span th:text="'Produkt #' + ${item.productId}"></span>
-
                     <span th:text="'Antal: ' + ${item.quantity}"></span>
-
                 </div>
 
                 <p class="order-total">
-                    Totalt:
-                    <span th:text="${order.totalPrice}"></span> kr
+                    Totalt: <span th:text="${order.totalPrice}"></span> kr
                 </p>
-
             </div>
-
         </div>
-
     </div>
-
 </section>
 
+<!-- Radera användare -->
 <form th:if="${user.id != adminId}"
       th:action="@{/admin/users/{id}/delete(id=${user.id})}"
       method="post"
       onsubmit="return confirm('Är du säker på att du vill radera användaren?');">
-
-    <button type="submit" class="delete-button">
-        Radera användare
-    </button>
-
+    <button type="submit" class="delete-button">Radera användare</button>
 </form>
 
-<p>
-    <a th:href="@{/admin/users}">Tillbaka till användarlistan</a>
-</p>
+<!-- Navigation -->
+<p><a th:href="@{/admin/users}">Tillbaka till användarlistan</a></p>
 
 </body>
 </html>
