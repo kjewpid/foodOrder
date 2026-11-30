@@ -48,12 +48,7 @@ public class AddressService {
         address.setUser(user);
 
         Address savedAddress = addressRepository.save(address);
-
-        messageProducer.sendMessage(
-                "address.created",
-                savedAddress.getId().toString()
-        );
-
+        
         return convertToDto(savedAddress);
     }
 
@@ -71,10 +66,6 @@ public class AddressService {
 
         Address updatedAddress = addressRepository.save(oldAddress);
 
-        messageProducer.sendMessage(
-                "address.updated",
-                updatedAddress.getId().toString()
-        );
         return convertToDto(updatedAddress);
     }
 
@@ -82,13 +73,9 @@ public class AddressService {
         if (!addressRepository.existsById(id)) {
             throw new IllegalArgumentException("Address not found: " + id);
         }
-        
+
         addressRepository.deleteById(id);
 
-        messageProducer.sendMessage(
-                "address.deleted",
-                id.toString()
-        );
     }
 
     private AddressDto convertToDto(Address address) {

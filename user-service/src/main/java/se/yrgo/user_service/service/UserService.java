@@ -57,10 +57,6 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
-        messageProducer.sendMessage(
-                "user.registered",
-                savedUser.getId().toString()
-        );
         return savedUser;
     }
 
@@ -84,10 +80,6 @@ public class UserService {
 
         User updatedUser = userRepository.save(oldUser);
 
-        messageProducer.sendMessage(
-                "user.updated",
-                updatedUser.getId().toString()
-        );
         return updatedUser;
     }
 
