@@ -15,6 +15,8 @@ services:
     container_name: foodorder-user-service
     depends_on:
       - user-db
+    environment:
+      USER_SERVICE_PASSWORD: ${USER_SERVICE_PASSWORD:-userpassword}
 
   restaurant-db:
     image: mysql:8.4
@@ -67,6 +69,7 @@ services:
       context: ./frontend
     container_name: foodorder-frontend
     environment:
+      USER_SERVICE_PASSWORD: ${USER_SERVICE_PASSWORD:-userpassword}
       ORDER_SERVICE_PASSWORD: ${ORDER_SERVICE_PASSWORD:-orderpassword}
       RESTAURANT_SERVICE_PASSWORD: ${RESTAURANT_SERVICE_PASSWORD:-restaurantpassword}
     ports:

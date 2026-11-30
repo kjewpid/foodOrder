@@ -2,6 +2,7 @@
 package se.yrgo.frontend.client;
 
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
@@ -19,9 +20,14 @@ public class UserClient {
 
     private final RestClient restClient;
 
-    public UserClient(@LoadBalanced RestClient.Builder builder) {
-        this.restClient = builder
+    public UserClient(
+            @LoadBalanced RestClient.Builder builder,
+            @Value("${user-service.password}") String password) {
+
+        this.restClient = builder.clone()
                 .baseUrl("http://user-service")
+                .defaultHeaders(headers ->
+                        headers.setBasicAuth("frontend", password))
                 .build();
     }
 
@@ -30,7 +36,8 @@ public class UserClient {
         return restClient.get()
                 .uri("/api/users")
                 .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+                .body(new ParameterizedTypeReference<>() {
+                });
     }
 
     @CircuitBreaker(name = "userService", fallbackMethod = "getUserFallback")
@@ -38,7 +45,8 @@ public class UserClient {
         return restClient.get()
                 .uri("/api/users/{id}", userId)
                 .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+                .body(new ParameterizedTypeReference<>() {
+                });
     }
 
     @CircuitBreaker(name = "userService", fallbackMethod = "createUserFallback")
@@ -72,7 +80,8 @@ public class UserClient {
         return restClient.get()
                 .uri("/api/users/{id}/addresses", userId)
                 .retrieve()
-                .body(new ParameterizedTypeReference<>() {});
+                .body(new ParameterizedTypeReference<>() {
+                });
     }
 
     @CircuitBreaker(name = "userService", fallbackMethod = "addAddressFallback")
