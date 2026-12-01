@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="sv" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orderdetaljer</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link rel="stylesheet" th:href="@{/css/orders.css}" />
+  </head>
+
+  <body>
+    <header>
+      <h1>Orderdetaljer</h1>
+      <nav>
+        <a th:href="@{/}">Hem</a>
+        <a th:href="@{/orders}">Mina ordrar</a>
+      </nav>
+    </header>
+
+    <main class="orders-container">
+      <h2>Orderinformation</h2>
+
+      <div class="order-details">
+        <p>
+          <strong>Order ID:</strong>
+          <span th:text="${order.id}"></span>
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          <span th:text="${order.status}"></span>
+        </p>
+
+        <p>
+          <strong>Totalt pris:</strong>
+          <span th:text="${order.totalPrice}"></span>
+        </p>
+
+        <p>
+          <strong>Användar ID:</strong>
+          <span th:text="${order.userId}"></span>
+        </p>
+      </div>
+
+      <a th:href="@{/orders}" class="back-link"> Tillbaka till mina ordrar </a>
+    </main>
+  </body>
+</html>
