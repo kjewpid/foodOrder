@@ -84,6 +84,22 @@ public class OrderService {
         return convertToDto(order);
     }
 
+    @Transactional
+    public void deleteOrderByOrderId(long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new OrderWithIdNotFoundException(id));
+
+        orderRepository.delete(order);
+
+        // ska man kunna ta bort en order som är shipping eller delivered?
+    }
+
+    @Transactional
+    public void deleteOrdersByUserId(Long userId) {
+        List<Order> orders = orderRepository.findByUserId(userId);
+        orderRepository.deleteAll(orders);
+    }
+
     @Transactional(readOnly = true)
     public List<OrderDTO> getOrdersByUserId(Long userId) {
         return orderRepository.findByUserId(userId)

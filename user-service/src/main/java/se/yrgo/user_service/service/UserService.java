@@ -84,6 +84,11 @@ public class UserService {
     }
 
     public void deleteUser(Long id) {
+        
+        if (!userRepository.existsById(id)) {
+            throw new UserWithIdNotFoundException(id);
+        }
+        
         userRepository.deleteById(id);
 
         messageProducer.sendMessage(

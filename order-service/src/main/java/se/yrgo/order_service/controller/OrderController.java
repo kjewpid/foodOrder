@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,7 +29,7 @@ public class OrderController {
         this.orderService = orderService;
     }
 
-    @GetMapping("/{userId}")
+    @GetMapping("/{id}")
     public ResponseEntity<OrderDTO> getOrderById(
             @PathVariable Long id) {
 
@@ -43,6 +44,18 @@ public class OrderController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(createdOrder);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOrdersByOrderId(@PathVariable Long id) {
+                orderService.deleteOrderByOrderId(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/user/{userId}")
+    public ResponseEntity<Void> deleteOrdersByUserId(@PathVariable Long userId) {
+        orderService.deleteOrdersByUserId(userId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping
