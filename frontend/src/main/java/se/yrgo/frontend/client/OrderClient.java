@@ -5,12 +5,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.client.RestClient;
+
+import se.yrgo.frontend.dto.CreateOrderDTO;
+import se.yrgo.frontend.dto.OrderDTO;
 import se.yrgo.frontend.exception.OrderServiceUnavailableException;
 
 import java.util.List;
-import java.util.Map;
 
 @Component
 public class OrderClient {
@@ -27,7 +28,7 @@ public class OrderClient {
         }
 
         @CircuitBreaker(name = "orderService", fallbackMethod = "getOrdersByUserIdFallback")
-        public List<Map<String, Object>> getOrdersByUserId(Long userId) { // gör om till OrderDTO
+        public List<OrderDTO> getOrdersByUserId(Long userId) {
                 return restClient.get()
                                 .uri("/api/orders/user/{userId}", userId)
                                 .retrieve()
@@ -36,7 +37,7 @@ public class OrderClient {
         }
 
         @CircuitBreaker(name = "orderService", fallbackMethod = "getOrderByIdFallback")
-        public Map<String, Object> getOrderById(Long id) {
+        public OrderDTO getOrderById(Long id) {
                 return restClient.get()
                                 .uri("/api/orders/{id}", id)
                                 .retrieve()
@@ -45,7 +46,7 @@ public class OrderClient {
         }
 
         @CircuitBreaker(name = "orderService", fallbackMethod = "createOrderFallback")
-        public List<Map<String, Object>> createOrder(Map<String, Object> order) {
+        public OrderDTO createOrder(CreateOrderDTO order) {
                 return restClient.post()
                                 .uri("/api/orders")
                                 .body(order)
@@ -55,7 +56,7 @@ public class OrderClient {
         }
 
         @CircuitBreaker(name = "orderService", fallbackMethod = "getAllOrdersFallback")
-        public List<Map<String, Object>> getAllOrders() {
+        public List<OrderDTO> getAllOrders() {
                 return restClient.get()
                                 .uri("/api/orders")
                                 .retrieve()
@@ -64,7 +65,7 @@ public class OrderClient {
         }
 
         @CircuitBreaker(name = "orderService", fallbackMethod = "updateOrderStatusFallback")
-        public Map<String, Object> updateOrderStatus(
+        public OrderDTO updateOrderStatus(
                         Long id, String status) {
 
                 return restClient.patch()
@@ -87,35 +88,35 @@ public class OrderClient {
 
         // Fallbacks
 
-        public Map<String, Object> getOrderByIdFallback(
+        public OrderDTO getOrderByIdFallback(
                         Long id, Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);
         }
 
-        public Map<String, Object> createOrderFallback(
-                        Map<String, Object> order, Throwable throwable) {
+        public OrderDTO createOrderFallback(
+                        CreateOrderDTO order, Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);
         }
 
-        public List<Map<String, Object>> getAllOrdersFallback(
+        public List<OrderDTO> getAllOrdersFallback(
                         Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);
         }
 
-        public List<Map<String, Object>> getOrdersByUserIdFallback(
+        public List<OrderDTO> getOrdersByUserIdFallback(
                         Long userId, Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);
         }
 
-        public Map<String, Object> updateOrderStatusFallback(
+        public OrderDTO updateOrderStatusFallback(
                         Long id, String status, Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
