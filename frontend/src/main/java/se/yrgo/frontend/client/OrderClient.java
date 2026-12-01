@@ -77,6 +77,14 @@ public class OrderClient {
                                 });
         }
 
+        @CircuitBreaker(name = "orderService", fallbackMethod = "deleteOrderByOrderIdFallback")
+        public void deleteOrderByOrderId(Long id) {
+                restClient.delete()
+                                .uri("/api/orders/{id}", id)
+                                .retrieve()
+                                .toBodilessEntity();
+        }
+
         // Fallbacks
 
         public Map<String, Object> getOrderByIdFallback(
@@ -114,8 +122,8 @@ public class OrderClient {
                 throw new OrderServiceUnavailableException(throwable);
         }
 
-        public List<Map<String, Object>> getOrdersFallback(
-                        Long userId, Throwable throwable) {
+        public void deleteOrderByOrderIdFallback(
+                        Long id, Throwable throwable) {
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);
