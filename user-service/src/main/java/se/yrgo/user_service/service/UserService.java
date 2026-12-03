@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import se.yrgo.user_service.entity.Role;
 import se.yrgo.user_service.entity.User;
+import se.yrgo.user_service.exception.EmailAlreadyExistsException;
 import se.yrgo.user_service.exception.RoleNotFoundException;
 import se.yrgo.user_service.exception.UserWithIdNotFoundException;
 import se.yrgo.user_service.messaging.MessageProducer;
@@ -44,9 +45,7 @@ public class UserService {
 
     public User createUser(User user) {
         if (userRepository.existsByEmail(user.getEmail())) {
-            throw new IllegalArgumentException(
-                    "User with email " + user.getEmail() + " already exists!"
-            );
+            throw new EmailAlreadyExistsException();
         }
 
         Role userRole = roleRepository.findByRoleType(Role.RoleType.USER)
@@ -72,7 +71,7 @@ public class UserService {
         }
         if (!oldUser.getEmail().equals(user.getEmail())) {
             if (userRepository.existsByEmail(user.getEmail())) {
-                throw new IllegalArgumentException("Email already exists!");
+                throw new EmailAlreadyExistsException();
             }
 
             oldUser.setEmail(user.getEmail());

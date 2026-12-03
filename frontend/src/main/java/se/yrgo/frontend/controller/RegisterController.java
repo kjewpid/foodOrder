@@ -1,9 +1,9 @@
-
 package se.yrgo.frontend.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.HttpClientErrorException;
 import se.yrgo.frontend.client.UserClient;
 import se.yrgo.frontend.dto.RegisterForm;
 import se.yrgo.frontend.exception.UserServiceUnavailableException;
@@ -33,8 +33,13 @@ public class RegisterController {
             response.setStatus(302);
             response.setHeader("Location", "/login?registered");
 
+        } catch (HttpClientErrorException.Conflict exception) {
+            response.setStatus(302);
+            response.setHeader("Location", "/register?emailExists");
+
         } catch (UserServiceUnavailableException exception) {
             throw exception;
+
         } catch (Exception exception) {
             exception.printStackTrace();
             response.setStatus(302);
