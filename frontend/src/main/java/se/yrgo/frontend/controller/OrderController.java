@@ -18,11 +18,14 @@ import se.yrgo.frontend.dto.CreateOrderItemDTO;
 import se.yrgo.frontend.dto.OrderDTO;
 import se.yrgo.frontend.security.RemoteAuthenticationProvider.UserResponse;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
 @RequestMapping("/orders")
 public class OrderController {
+
+    private static final int MAX_QUANTITY = 99;
 
     private final OrderClient orderClient;
 
@@ -39,17 +42,34 @@ public class OrderController {
     @PostMapping
     public String createOrder(@AuthenticationPrincipal UserResponse user,
             @RequestParam Long restaurantId,
-            @RequestParam Long productId,
-            @RequestParam Integer quantity) {
+            @RequestParam List<Long> productId,
+            @RequestParam List<Integer> quantity) {
 
-        if (quantity < 1) {
+        // Formuläret skickar ett antal per produkt, i samma ordning
+        if (productId.size() != quantity.size()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
+        List<CreateOrderItemDTO> items = new ArrayList<>();
+
+        for (int i = 0; i < productId.size(); i++) {
+            Integer amount = quantity.get(i);
+
+            if (amount == null || amount < 0 || amount > MAX_QUANTITY) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+            }
+
+            if (amount > 0) {
+                items.add(new CreateOrderItemDTO(productId.get(i), amount));
+            }
+        }
+
+        if (items.isEmpty()) {
+            return "redirect:/restaurants/" + restaurantId + "?empty";
+        }
+
         try {
-            orderClient.createOrder(new CreateOrderDTO(
-                    user.id(),
-                    List.of(new CreateOrderItemDTO(productId, quantity))));
+            orderClient.createOrder(new CreateOrderDTO(user.id(), items));
         } catch (HttpClientErrorException.Conflict exception) {
             return "redirect:/restaurants/" + restaurantId + "?unavailable";
         }

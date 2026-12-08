@@ -66,16 +66,15 @@
     color: #c62828;
 }
 
+/* Fälten ligger i menyn och kopplas hit med form="order-form" */
+#order-form {
+    display: none;
+}
+
 .menu-order {
     display: flex;
     align-items: center;
     gap: 1.5rem;
-}
-
-.menu-order form {
-    flex-direction: row;
-    align-items: center;
-    margin: 0;
 }
 
 .menu-order input[type="number"] {
