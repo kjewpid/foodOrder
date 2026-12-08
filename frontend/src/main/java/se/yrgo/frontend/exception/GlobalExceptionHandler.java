@@ -21,6 +21,17 @@ public class GlobalExceptionHandler {
         return "service-unavailable";
     }
 
+    @ExceptionHandler(OrderServiceUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public String handleOrderServiceUnavailable(
+            OrderServiceUnavailableException exception,
+            Model model) {
+
+        model.addAttribute("message", exception.getMessage());
+
+        return "service-unavailable";
+    }
+
     @ExceptionHandler(RestaurantServiceUnavailableException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public String handleRestaurantServiceUnavailable(

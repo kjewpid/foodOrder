@@ -41,6 +41,10 @@
         Restaurangen har inga produkter ännu.
     </p>
 
+    <p th:unless="${loggedIn}">
+        <a th:href="@{/login}">Logga in</a> för att beställa.
+    </p>
+
     <div th:each="entry : ${menu}" class="menu-category">
 
         <h3 th:text="${entry.key}"></h3>
@@ -53,8 +57,17 @@
                      th:text="${product.description}"></div>
             </div>
 
-            <span class="menu-price"
-                  th:text="${#numbers.formatDecimal(product.price, 1, 2, 'COMMA')} + ' kr'"></span>
+            <div class="menu-order">
+                <span class="menu-price"
+                      th:text="${#numbers.formatDecimal(product.price, 1, 2, 'COMMA')} + ' kr'"></span>
+
+                <form th:if="${canOrder}" th:action="@{/orders}" method="post">
+                    <input type="hidden" name="productId" th:value="${product.id}">
+                    <input type="number" name="quantity" value="1" min="1" required
+                           th:aria-label="'Antal ' + ${product.name}">
+                    <button type="submit">Beställ</button>
+                </form>
+            </div>
 
         </div>
 

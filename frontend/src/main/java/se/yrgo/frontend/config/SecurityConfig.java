@@ -31,6 +31,7 @@ public class SecurityConfig {
                         .requestMatchers("/home", "/css/**").permitAll()
                         .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
                         .requestMatchers("/profile/addresses/**").hasRole("USER")
+                        .requestMatchers("/orders", "/orders/**").hasRole("USER")
                         .requestMatchers("/profile", "/profile/**").authenticated()
                         .anyRequest().permitAll()
                 )
