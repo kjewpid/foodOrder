@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.ui.Model;
 
@@ -37,6 +38,7 @@ public class OrderController {
 
     @PostMapping
     public String createOrder(@AuthenticationPrincipal UserResponse user,
+            @RequestParam Long restaurantId,
             @RequestParam Long productId,
             @RequestParam Integer quantity) {
 
@@ -44,9 +46,13 @@ public class OrderController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 
-        orderClient.createOrder(new CreateOrderDTO(
-                user.id(),
-                List.of(new CreateOrderItemDTO(productId, quantity))));
+        try {
+            orderClient.createOrder(new CreateOrderDTO(
+                    user.id(),
+                    List.of(new CreateOrderItemDTO(productId, quantity))));
+        } catch (HttpClientErrorException.Conflict exception) {
+            return "redirect:/restaurants/" + restaurantId + "?unavailable";
+        }
 
         return "redirect:/orders";
     }

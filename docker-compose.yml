@@ -54,6 +54,7 @@ services:
     restart: on-failure
     environment:
       ORDER_SERVICE_PASSWORD: ${ORDER_SERVICE_PASSWORD:-orderpassword}
+      RESTAURANT_SERVICE_PASSWORD: ${RESTAURANT_SERVICE_PASSWORD:-restaurantpassword}
     depends_on:
       - order-db
       - eureka-server

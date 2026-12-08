@@ -31,9 +31,17 @@
           <span th:text="${order.status}"></span>
         </p>
 
+        <h3>Produkter</h3>
+        <div th:each="item : ${order.orderItems}" class="order-item">
+          <span
+            th:text="${item.productName} ?: 'Produkt #' + ${item.productId}"
+          ></span>
+          <span th:text="${item.quantity} + ' x ' + ${item.price} + ' kr'"></span>
+        </div>
+
         <p>
           <strong>Totalt pris:</strong>
-          <span th:text="${order.totalPrice}"></span>
+          <span th:text="${order.totalPrice} + ' kr'"></span>
         </p>
 
         <p>

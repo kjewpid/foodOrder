@@ -12,6 +12,9 @@ public class OrderItem {
 
     private Long productId;
 
+    // Namn och pris sparas som de var när ordern lades
+    private String productName;
+
     private Integer quantity;
 
     private BigDecimal price;
@@ -23,8 +26,9 @@ public class OrderItem {
     public OrderItem() {
     }
 
-    public OrderItem(Long productId, Integer quantity, BigDecimal price) {
+    public OrderItem(Long productId, String productName, Integer quantity, BigDecimal price) {
         this.productId = productId;
+        this.productName = productName;
         this.quantity = quantity;
         this.price = price;
     }
@@ -43,6 +47,14 @@ public class OrderItem {
 
     public void setProductId(Long productId) {
         this.productId = productId;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
     }
 
     public Integer getQuantity() {

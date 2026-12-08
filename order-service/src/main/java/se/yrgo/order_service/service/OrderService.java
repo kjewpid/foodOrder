@@ -7,26 +7,31 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import se.yrgo.order_service.client.RestaurantClient;
 import se.yrgo.order_service.dto.CreateOrderDTO;
 import se.yrgo.order_service.dto.CreateOrderItemDTO;
 import se.yrgo.order_service.dto.OrderDTO;
 import se.yrgo.order_service.dto.OrderItemDTO;
+import se.yrgo.order_service.dto.ProductDTO;
 import se.yrgo.order_service.entity.Order;
 import se.yrgo.order_service.entity.OrderItem;
 import se.yrgo.order_service.enums.OrderStatus;
 import se.yrgo.order_service.exception.OrderWithIdNotFoundException;
+import se.yrgo.order_service.exception.ProductUnavailableException;
 import se.yrgo.order_service.repository.OrderRepository;
 
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
+    private final RestaurantClient restaurantClient;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, RestaurantClient restaurantClient) {
         this.orderRepository = orderRepository;
+        this.restaurantClient = restaurantClient;
     }
 
-    @Transactional
+    // Ingen transaktion här, så att databasen inte låses medan vi väntar på restaurant-service
     public OrderDTO createOrder(CreateOrderDTO dto) {
 
         if (dto.orderItems() == null || dto.orderItems().isEmpty()) {
@@ -37,9 +42,9 @@ public class OrderService {
                 dto.userId(),
                 OrderStatus.PENDING,
                 LocalDateTime.now(),
-                BigDecimal.ZERO);// Should be changed with Product Service
+                BigDecimal.ZERO);
 
-        BigDecimal totalPrice = BigDecimal.ZERO;// Should be changed with Product Service
+        BigDecimal totalPrice = BigDecimal.ZERO;
 
         for (CreateOrderItemDTO itemDTO : dto.orderItems()) {
 
@@ -51,12 +56,21 @@ public class OrderService {
                 throw new IllegalArgumentException("productId can not be null");
             }
 
+            ProductDTO product = restaurantClient.getProduct(itemDTO.productId());
+
+            if (!product.available()) {
+                throw new ProductUnavailableException(itemDTO.productId());
+            }
+
             OrderItem item = new OrderItem(
                     itemDTO.productId(),
+                    product.name(),
                     itemDTO.quantity(),
-                    BigDecimal.ZERO); // Should be changed with Product Service
+                    product.price());
 
             order.addOrderItem(item);
+            totalPrice = totalPrice.add(
+                    product.price().multiply(BigDecimal.valueOf(itemDTO.quantity())));
         }
 
         order.setTotalPrice(totalPrice);
@@ -146,6 +160,7 @@ public class OrderService {
         return new OrderItemDTO(
                 item.getId(),
                 item.getProductId(),
+                item.getProductName(),
                 item.getQuantity(),
                 item.getPrice());
     }

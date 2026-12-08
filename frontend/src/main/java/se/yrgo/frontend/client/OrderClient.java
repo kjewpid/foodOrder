@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import se.yrgo.frontend.dto.CreateOrderDTO;
@@ -97,6 +98,10 @@ public class OrderClient {
 
         public OrderDTO createOrderFallback(
                         CreateOrderDTO order, Throwable throwable) {
+                if (throwable instanceof HttpClientErrorException.Conflict exception) {
+                        throw exception; // En produkt är slut eller finns inte
+                }
+
                 System.out.println("OrderService fallback: "
                                 + throwable.getClass().getSimpleName());
                 throw new OrderServiceUnavailableException(throwable);

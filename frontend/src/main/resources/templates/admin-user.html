@@ -103,7 +103,7 @@
 
                 <h4>Produkter</h4>
                 <div th:each="item : ${order.orderItems}" class="order-item">
-                    <span th:text="'Produkt #' + ${item.productId}"></span>
+                    <span th:text="${item.productName} ?: 'Produkt #' + ${item.productId}"></span>
                     <span th:text="'Antal: ' + ${item.quantity}"></span>
                 </div>
 

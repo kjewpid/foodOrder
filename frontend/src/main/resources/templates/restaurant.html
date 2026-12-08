@@ -41,6 +41,10 @@
         Restaurangen har inga produkter ännu.
     </p>
 
+    <p th:if="${param.unavailable}" class="order-error">
+        En produkt du valde går inte att beställa just nu. Ingen beställning har lagts.
+    </p>
+
     <p th:unless="${loggedIn}">
         <a th:href="@{/login}">Logga in</a> för att beställa.
     </p>
@@ -62,6 +66,7 @@
                       th:text="${#numbers.formatDecimal(product.price, 1, 2, 'COMMA')} + ' kr'"></span>
 
                 <form th:if="${canOrder}" th:action="@{/orders}" method="post">
+                    <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
                     <input type="hidden" name="productId" th:value="${product.id}">
                     <input type="number" name="quantity" value="1" min="1" required
                            th:aria-label="'Antal ' + ${product.name}">
